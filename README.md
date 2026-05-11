@@ -1,42 +1,141 @@
 [![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/IOMMwxQu)
 # E6792 Spring 2026: Final Project
 
-## TODO: Your Project Title
+## FIRE: Firefighting Indoor Reconnaissance Explorer
 
-The description of the final project for e6792 2026 spring is provided in [the Google drive](https://docs.google.com/document/d/1VtwSnICiHT0X0qUOgrPs_snFj5oTmBVve5YNwwFvl3M/edit?usp=sharing)
+FIRE is a compact edge-deployed robotic reconnaissance system for indoor
+fire-response scenarios. It combines RGB fire/smoke detection, RGB and thermal
+human detection, LiDAR-based SLAM, human marker projection, and joystick
+teleoperation on a Jetson Nano 2GB platform.
 
-This repo is an (empty) template which is distributed to students as a part of the Github classroom assignment process.
+## Highlights
 
-The repository (assigned by the Github Classroom) will become (after students accept the github classroom link invite) the repository for all project contents.
+- Runs on low-cost embedded hardware: NVIDIA Jetson Nano 2GB plus ESP32 motor
+  controller.
+- Uses lightweight YOLOv8n object detectors exported to ONNX and deployed as
+  FP16 TensorRT engines.
+- Detects fire and smoke from RGB frames.
+- Uses RGB person detection in clear visibility.
+- Switches to thermal person detection when fire or smoke indicates degraded
+  visibility.
+- Builds a 2D occupancy map using RPLIDAR A1 scans and BreezySLAM.
+- Projects human detections into the SLAM map using camera bearing and nearby
+  LiDAR range measurements.
+- Saves debug videos, FPS logs, and final map visualizations for evaluation.
 
-## How to modify this README.md file
-Students need to maintain this repo to have a "professional look":
-* Remove the instructions (this text)
-* Provide description of the topic/project
-* Provide organization of this repo 
-* Add all relevant links: name of Google docs and link to them, links to public repos used, etc.
-* For paper reviews it should include the organization of the directory, brief description how to run the code, what is in the code, links to relevant papers, links to relevant githubs, etc...
+## Repository Structure
 
-## Detailed instructions how to submit this project:
-1. The assignment will be distributed as a Github classroom assignment - as a special repository accessed through a link
-2. A student's copy of the assignment gets created automatically with a special name.
-3. **Students must rename the repository per the instructions below**.
-4. If some model is too large to be uploaded to Github - 1) create a Google (liondrive) directory; 2) upload the model and grant access to e6040tas@columbia.edu; 3) attach the link in the report and this `README.md`.
-4. Upload your final report as a PDF in the root of this Github repository.
-5. **IMPORTANT**: Also submit the report as a PDF in **Courseworks**.
-6. All contents must be submitted to Gradescope for final grading by uploading your GitHub repo, similar to how you did it in the assignments.
-7. **Make sure your changes are properly pushed to Github, including the exported PDF files**. Always open the repository webpage and check if you could see your modifications. **We will not do any regrades for incomplete submissions beyond what you have submitted. Furthermore, we will only grade based on your latest submission to Gradescope. Any submission before the latest one will not be considered.**
-8. After submitting, make sure that all members have been added to the Gradescope group. You can do this by either clicking "View or edit group" at the top-right of your submission or "Group Members" at the bottom of your submission.
+```text
+.
+├── Jetson_Pipeline.py
+├── requirements.txt
+├── models/
+│   ├── yolov8n_fire_smoke_best_fp16.engine
+│   ├── yolov8n_rgb_person_best_fp16.engine
+│   └── yolov8n_thermal_person_best_fp16.engine
+├── utils/
+│   ├── cameras.py
+│   ├── config.py
+│   ├── detectors.py
+│   ├── lidar.py
+│   ├── logging_utils.py
+│   ├── mapping.py
+│   ├── trt_model.py
+│   └── viz.py
+├── esp32-teleoperation/
+│   └── car_joystick_control.ino
+├── output/
+│   ├── *_rgb_thermal_slam_output.avi
+│   ├── *_rgb_smoke_fire_output.avi
+│   ├── *_slam_human_map_final.png
+│   └── *_fps_log.csv
+├── yolov8n_fire_detector/
+├── yolov8n_rgb_detector/
+├── yolov8n_thermal_detector/
+└── yolov8n_thermal_detector_indoor_dataset/
+```
+
+## Installation
+
+The project targets a Jetson Nano 2GB - JetPack 4.6 environment. Some packages are supplied by JetPack or the container image. 
+
+```bash
+sudo apt install python3-opencv
+
+pip install -r requirements.txt
+
+#Install breezyslam
+
+git clone https://github.com/simondlevy/BreezySLAM.git 
+cd BreezySLAM/python 
+sudo python3 setup.py install
+
+```
+
+Additional setup notes:
+
+- Install OpenCV through the Jetson system packages or container image.
+- Install TensorRT through JetPack or an NVIDIA TensorRT container.
+- Install PyCUDA in the same environment as TensorRT.
+- Ensure the runtime user can access `/dev/video*` and `/dev/ttyUSB0`.
+
+## Configuration
+
+Runtime settings are included in `utils/config.py`.
+
+Important defaults:
+
+- RGB camera: `/dev/video0`
+- Thermal camera: `/dev/video1`
+- LiDAR: `/dev/ttyUSB0`
+- LiDAR baud rate: `115200`
+
+The current config uses deployment-style model paths under `/projects/...`.
+This repository also includes TensorRT engines under `models/`, so update `utils/config.py` if running directly from this checkout.
+
+## Running
+
+1. Connect the RGB camera, thermal camera, and RPLIDAR A1.
+2. Confirm the model engine paths in `utils/config.py`.
+3. Confirm the output directory exists or can be created.
+
+```bash
+python3 Jetson_Pipeline.py
+```
+
+The script prints model loading messages, camera information LiDAR health, and periodic runtime summaries with FPS and detection counts.
+
+## Outputs
+
+The pipeline writes artifacts to the configured output directory. Sample outputs are included under `output/`.
+
+- `*_rgb_thermal_slam_output.avi`: combined RGB and thermal debug video
+- `*_rgb_smoke_fire_output.avi`: smoke/fire detection detections video
+- `*_slam_human_map_final.png`: final occupancy map with robot path and human markers
+- `*_fps_log.csv`: per-frame FPS, detection counts, robot pose, and detector mode information
 
 
-## INSTRUCTIONS for (re) naming the student's repository for the final project with one student:
-* Students need to use the following naming rules for the repository with their solutions: e6792-2026Spring-FinalProject-GroupID-UNI 
-(the first part "e6792-2026Spring-FinalProject" will probably be inherited from the assignment, so only UNI needs to be added) 
-* Initially, the system may give the repo a name which ends with a student's Github userid. 
-The student must change that name and replace it with the name requested in the point above (containing their UNI)
-* Good Example: e6792-2026Spring-FinalProject-GroupID-zz9999;   Bad example: e6792-2026Spring-FinalProject-ee6040-2026Spring-FinalProject-GroupID-zz9999.
-* This change can be done from the "Settings" tab which is located on the repo page.
+## Training Directories
 
-## INSTRUCTIONS for naming the students' repository for the final project with more students. 
-(Students need to use a 4-letter groupID/teamID): 
-* Template: e6792-2026Spring-FinalProject-GroupID-UNI1-UNI2-UNI3. -> Example: e6792-2026Spring-FinalProject-MEME-zz9999-aa9999-aa0000.
+Training notebooks and experiment outputs are organized by detector:
+
+- `yolov8n_fire_detector/YOLOv8n_Fire_Detector.ipynb`
+- `yolov8n_rgb_detector/Yolov8n_RGB_Human_Detector.ipynb`
+- `yolov8n_thermal_detector/YOLOv8n_Thermal_Imaging.ipynb`
+- `yolov8n_thermal_detector_indoor_dataset YOLOv8n_Thermal_Imaging_Indoor_Dataset.ipynb`
+
+The `runs/detect/...` directories contain validation plots, confusion matrices, prediction examples, training curves, exported `.pt` weights, and `.onnx` exports used before TensorRT conversion.
+
+### Dataset Download for Training 
+
+Each dataset is downloaded at the time of training and their respective commands are included in the corresponding jupyter notebook. 
+
+## ESP32 Robot Teleoperation
+
+The ESP32 firmware is in :
+
+```text
+esp32-teleoperation/car_joystick_control.ino
+```
+
+Flash the ESP32 using the Arduino IDE and connect the motor to the corresponding GPIO pins. 
