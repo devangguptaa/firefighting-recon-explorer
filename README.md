@@ -3,24 +3,17 @@
 
 ## FIRE: Firefighting Indoor Reconnaissance Explorer
 
-FIRE is a compact edge-deployed robotic reconnaissance system for indoor
-fire-response scenarios. It combines RGB fire/smoke detection, RGB and thermal
-human detection, LiDAR-based SLAM, human marker projection, and joystick
-teleoperation on a Jetson Nano 2GB platform.
+FIRE is a compact edge-deployed robotic reconnaissance system for indoor fire-response scenarios. It combines RGB fire/smoke detection, RGB and thermal human detection, LiDAR-based SLAM, human marker projection, and joystick teleoperation on a Jetson Nano 2GB platform.
 
 ## Highlights
 
-- Runs on low-cost embedded hardware: NVIDIA Jetson Nano 2GB plus ESP32 motor
-  controller.
-- Uses lightweight YOLOv8n object detectors exported to ONNX and deployed as
-  FP16 TensorRT engines.
+- Runs on low-cost embedded hardware: NVIDIA Jetson Nano 2GB plus ESP32 motor controller.
+- Uses lightweight YOLOv8n object detectors exported to ONNX and deployed as FP16 TensorRT engines.
 - Detects fire and smoke from RGB frames.
 - Uses RGB person detection in clear visibility.
-- Switches to thermal person detection when fire or smoke indicates degraded
-  visibility.
+- Switches to thermal person detection when fire or smoke indicates degraded visibility.
 - Builds a 2D occupancy map using RPLIDAR A1 scans and BreezySLAM.
-- Projects human detections into the SLAM map using camera bearing and nearby
-  LiDAR range measurements.
+- Projects human detections into the SLAM map using camera bearing and nearby LiDAR range measurements.
 - Saves debug videos, FPS logs, and final map visualizations for evaluation.
 
 ## Repository Structure
