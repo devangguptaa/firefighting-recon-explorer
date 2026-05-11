@@ -1,3 +1,14 @@
+############################
+# The following code/file has been adapted from
+
+# Name of the external resource:: Deep Learning on the Edge Lab 5 - TensorRT Profiling 
+
+# Link to the external resource: https://github.com/eecse6692/e6792-2026spring-assign5-dg3529/tree/main
+
+# File: utils/yoloTRT.py
+# The class and inference methodology has been adapted from the lab. 
+##################################
+
 import gc
 import numpy as np
 import tensorrt as trt

@@ -109,10 +109,10 @@ The script prints model loading messages, camera information LiDAR health, and p
 
 The pipeline writes artifacts to the configured output directory. Sample outputs are included under `output/`.
 
-- `*_rgb_thermal_slam_output.avi`: combined RGB and thermal debug video
-- `*_rgb_smoke_fire_output.avi`: smoke/fire detection detections video
-- `*_slam_human_map_final.png`: final occupancy map with robot path and human markers
-- `*_fps_log.csv`: per-frame FPS, detection counts, robot pose, and detector mode information
+- `rgb_thermal_slam_output.avi`: combined RGB and thermal debug video
+- `rgb_smoke_fire_output.avi`: smoke/fire detection detections video
+- `slam_human_map_final.png`: final occupancy map with robot path and human markers
+- `fps_log.csv`: per-frame FPS, detection counts, robot pose, and detector mode information
 
 
 ## Training Directories
