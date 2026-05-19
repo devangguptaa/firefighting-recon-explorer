@@ -1,7 +1,4 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/IOMMwxQu)
-# E6792 Spring 2026: Final Project
-
-## FIRE: Firefighting Indoor Reconnaissance Explorer
+# FIRE: Firefighting Indoor Reconnaissance Explorer
 
 FIRE is a compact edge-deployed robotic reconnaissance system for indoor fire-response scenarios. It combines RGB fire/smoke detection, RGB and thermal human detection, LiDAR-based SLAM, human marker projection, and joystick teleoperation on a Jetson Nano 2GB platform.
 
